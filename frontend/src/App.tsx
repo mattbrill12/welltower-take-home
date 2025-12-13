@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { useRentRollStore } from './store/rentRollStore';
 import { Button } from './components/ui/button';
 import KPIDashboard from './components/KPIDashboard';
+import OccupancyChart from './components/OccupancyChart';
 import RentRollTable from './components/RentRollTable';
 import ActionModals from './components/ActionModals';
 
@@ -115,6 +116,14 @@ export default function App() {
         </div>
 
         <KPIDashboard data={filteredData} properties={properties} selectedDate={selectedDate} />
+
+        <div className="mt-8">
+          <OccupancyChart
+            rentRollData={rentRollData}
+            properties={properties}
+            selectedPropertyId={selectedPropertyId}
+          />
+        </div>
 
         <div className="mt-8">
           <RentRollTable data={filteredData} loading={loading} />
