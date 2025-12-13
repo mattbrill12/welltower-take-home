@@ -36,7 +36,7 @@ interface RentRollStore {
   updateRent: (propertyId: number, unitNumber: string, newRent: number, effectiveDate: string) => Promise<void>;
 }
 
-const API_URL = 'http://localhost:5000/api';
+const API_URL = 'http://localhost:5001/api';
 
 export const useRentRollStore = create<RentRollStore>((set, get) => ({
   rentRollData: [],
