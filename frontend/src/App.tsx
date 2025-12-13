@@ -40,10 +40,15 @@ export default function App() {
 
   return (
     <div className="min-h-screen bg-slate-50">
-      <header className="bg-white border-b border-slate-200">
-        <div className="max-w-7xl mx-auto px-4 py-6">
-          <h1 className="text-3xl font-bold text-slate-900">Rent Roll Management</h1>
-          <p className="text-slate-600 mt-1">Property occupancy and revenue tracking</p>
+      <header className="bg-gradient-to-r from-blue-600 to-blue-700 border-b border-blue-800 shadow-lg">
+        <div className="max-w-7xl mx-auto px-4 py-8">
+          <div className="flex items-center gap-3">
+            <div className="text-4xl">🏢</div>
+            <div>
+              <h1 className="text-4xl font-bold text-white">Rent Roll Management</h1>
+              <p className="text-blue-100 mt-2">Real-time property occupancy & revenue tracking</p>
+            </div>
+          </div>
         </div>
       </header>
 
@@ -54,56 +59,59 @@ export default function App() {
           </div>
         )}
 
-        <div className="grid grid-cols-1 lg:grid-cols-4 gap-6 mb-8">
-          <div>
-            <label className="block text-sm font-medium text-slate-700 mb-2">Date</label>
-            <select
-              value={selectedDate}
-              onChange={(e) => setSelectedDate(e.target.value)}
-              className="w-full px-3 py-2 border border-slate-300 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500"
-            >
-              {dates.map(date => (
-                <option key={date} value={date}>{date}</option>
-              ))}
-            </select>
+        <div className="bg-white rounded-lg shadow-md p-6 mb-8">
+          <h2 className="text-lg font-semibold text-slate-900 mb-4">Filters & Actions</h2>
+          <div className="grid grid-cols-1 lg:grid-cols-4 gap-4 mb-4">
+            <div>
+              <label className="block text-sm font-medium text-slate-700 mb-2">📅 Date</label>
+              <select
+                value={selectedDate}
+                onChange={(e) => setSelectedDate(e.target.value)}
+                className="w-full px-3 py-2 border border-slate-300 rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+              >
+                {dates.map(date => (
+                  <option key={date} value={date}>{date}</option>
+                ))}
+              </select>
+            </div>
+
+            <div>
+              <label className="block text-sm font-medium text-slate-700 mb-2">🏠 Property</label>
+              <select
+                value={selectedPropertyId || ''}
+                onChange={(e) => setSelectedPropertyId(e.target.value ? parseInt(e.target.value) : null)}
+                className="w-full px-3 py-2 border border-slate-300 rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+              >
+                <option value="">All Properties</option>
+                {properties.map(prop => (
+                  <option key={prop.property_id} value={prop.property_id}>
+                    {prop.property_name}
+                  </option>
+                ))}
+              </select>
+            </div>
+
+            <div className="flex items-end">
+              <Button variant="default" onClick={() => setShowMoveIn(true)} className="w-full">
+                ➕ Move In
+              </Button>
+            </div>
+
+            <div className="flex items-end">
+              <Button variant="secondary" onClick={() => setShowMoveOut(true)} className="w-full">
+                ➖ Move Out
+              </Button>
+            </div>
           </div>
 
-          <div>
-            <label className="block text-sm font-medium text-slate-700 mb-2">Property</label>
-            <select
-              value={selectedPropertyId || ''}
-              onChange={(e) => setSelectedPropertyId(e.target.value ? parseInt(e.target.value) : null)}
-              className="w-full px-3 py-2 border border-slate-300 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500"
-            >
-              <option value="">All Properties</option>
-              {properties.map(prop => (
-                <option key={prop.property_id} value={prop.property_id}>
-                  {prop.property_name}
-                </option>
-              ))}
-            </select>
-          </div>
-
-          <div className="flex items-end gap-2">
-            <Button variant="default" onClick={() => setShowMoveIn(true)} className="w-full">
-              Move In
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+            <Button variant="outline" onClick={() => setShowTransfer(true)} className="w-full">
+              🔄 Transfer Resident
+            </Button>
+            <Button variant="outline" onClick={() => setShowUpdateRent(true)} className="w-full">
+              💰 Update Rent
             </Button>
           </div>
-
-          <div className="flex items-end gap-2">
-            <Button variant="secondary" onClick={() => setShowMoveOut(true)} className="w-full">
-              Move Out
-            </Button>
-          </div>
-        </div>
-
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 mb-8">
-          <Button variant="outline" onClick={() => setShowTransfer(true)} className="w-full">
-            Transfer Resident
-          </Button>
-          <Button variant="outline" onClick={() => setShowUpdateRent(true)} className="w-full">
-            Update Rent
-          </Button>
         </div>
 
         <KPIDashboard data={filteredData} properties={properties} selectedDate={selectedDate} />

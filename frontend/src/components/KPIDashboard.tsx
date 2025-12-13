@@ -58,57 +58,59 @@ export default function KPIDashboard({ data, properties, selectedDate }: KPIDash
   const occupancyRates = calculateOccupancyByProperty();
 
   return (
-    <div className="space-y-6">
-      <div>
-        <h2 className="text-2xl font-bold text-slate-900 mb-4">KPI Dashboard</h2>
-        <p className="text-slate-600">Date: {selectedDate}</p>
+    <div className="space-y-8">
+      <div className="flex items-center justify-between">
+        <div>
+          <h2 className="text-3xl font-bold text-slate-900 mb-1">📊 KPI Dashboard</h2>
+          <p className="text-slate-600">Showing data for {selectedDate}</p>
+        </div>
       </div>
 
       {/* Summary Cards */}
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
-        <div className="bg-white rounded-lg shadow p-6">
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-5">
+        <div className="bg-gradient-to-br from-green-50 to-green-100 rounded-lg shadow-md p-6 border-l-4 border-green-600 hover:shadow-lg transition-shadow">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-slate-600 text-sm font-medium">Occupied Units</p>
-              <p className="text-3xl font-bold text-slate-900 mt-2">{totalOccupied}</p>
+              <p className="text-green-700 text-sm font-semibold">Occupied Units</p>
+              <p className="text-4xl font-bold text-green-900 mt-2">{totalOccupied}</p>
             </div>
-            <div className="text-4xl text-green-600">👥</div>
+            <div className="text-5xl">👥</div>
           </div>
         </div>
 
-        <div className="bg-white rounded-lg shadow p-6">
+        <div className="bg-gradient-to-br from-amber-50 to-amber-100 rounded-lg shadow-md p-6 border-l-4 border-amber-600 hover:shadow-lg transition-shadow">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-slate-600 text-sm font-medium">Vacant Units</p>
-              <p className="text-3xl font-bold text-slate-900 mt-2">{totalVacant}</p>
+              <p className="text-amber-700 text-sm font-semibold">Vacant Units</p>
+              <p className="text-4xl font-bold text-amber-900 mt-2">{totalVacant}</p>
             </div>
-            <div className="text-4xl text-orange-600">📭</div>
+            <div className="text-5xl">📭</div>
           </div>
         </div>
 
-        <div className="bg-white rounded-lg shadow p-6">
+        <div className="bg-gradient-to-br from-blue-50 to-blue-100 rounded-lg shadow-md p-6 border-l-4 border-blue-600 hover:shadow-lg transition-shadow">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-slate-600 text-sm font-medium">Total Revenue</p>
-              <p className="text-3xl font-bold text-slate-900 mt-2">
+              <p className="text-blue-700 text-sm font-semibold">Total Revenue</p>
+              <p className="text-4xl font-bold text-blue-900 mt-2">
                 ${data.reduce((sum, r) => sum + r.monthly_rent, 0).toLocaleString()}
               </p>
             </div>
-            <div className="text-4xl text-blue-600">💰</div>
+            <div className="text-5xl">💰</div>
           </div>
         </div>
 
-        <div className="bg-white rounded-lg shadow p-6">
+        <div className="bg-gradient-to-br from-purple-50 to-purple-100 rounded-lg shadow-md p-6 border-l-4 border-purple-600 hover:shadow-lg transition-shadow">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-slate-600 text-sm font-medium">Overall Occupancy</p>
-              <p className="text-3xl font-bold text-slate-900 mt-2">
+              <p className="text-purple-700 text-sm font-semibold">Overall Occupancy</p>
+              <p className="text-4xl font-bold text-purple-900 mt-2">
                 {totalOccupied + totalVacant > 0
                   ? Math.round((totalOccupied / (totalOccupied + totalVacant)) * 100)
                   : 0}%
               </p>
             </div>
-            <div className="text-4xl text-purple-600">📊</div>
+            <div className="text-5xl">📊</div>
           </div>
         </div>
       </div>
@@ -116,35 +118,39 @@ export default function KPIDashboard({ data, properties, selectedDate }: KPIDash
       {/* Detailed Metrics */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         {/* Average Rent by Property */}
-        <div className="bg-white rounded-lg shadow p-6">
-          <h3 className="text-lg font-semibold text-slate-900 mb-4">Average Rent by Property</h3>
-          <div className="space-y-3">
+        <div className="bg-white rounded-lg shadow-md p-6 border-t-4 border-blue-500">
+          <h3 className="text-xl font-bold text-slate-900 mb-5 flex items-center gap-2">
+            💵 Average Rent by Property
+          </h3>
+          <div className="space-y-4">
             {averageRents.map((item, idx) => (
-              <div key={idx} className="flex justify-between items-center pb-3 border-b border-slate-200 last:border-0">
-                <span className="text-slate-600">{item.name}</span>
-                <span className="text-lg font-semibold text-slate-900">${item.avg.toLocaleString()}</span>
+              <div key={idx} className="flex justify-between items-center pb-3 border-b border-slate-100 last:border-0 hover:bg-slate-50 px-2 py-1 rounded transition-colors">
+                <span className="text-slate-700 font-medium">{item.name}</span>
+                <span className="text-lg font-bold text-blue-600">${item.avg.toLocaleString()}</span>
               </div>
             ))}
           </div>
         </div>
 
         {/* Occupancy by Property */}
-        <div className="bg-white rounded-lg shadow p-6">
-          <h3 className="text-lg font-semibold text-slate-900 mb-4">Occupancy Rate by Property</h3>
-          <div className="space-y-4">
+        <div className="bg-white rounded-lg shadow-md p-6 border-t-4 border-green-500">
+          <h3 className="text-xl font-bold text-slate-900 mb-5 flex items-center gap-2">
+            📈 Occupancy Rate by Property
+          </h3>
+          <div className="space-y-5">
             {occupancyRates.map((item, idx) => (
               <div key={idx}>
                 <div className="flex justify-between items-center mb-2">
-                  <span className="text-slate-600">{item.name}</span>
-                  <span className="text-lg font-semibold text-slate-900">{item.rate}%</span>
+                  <span className="text-slate-700 font-medium">{item.name}</span>
+                  <span className="text-lg font-bold text-green-600">{item.rate}%</span>
                 </div>
-                <div className="w-full bg-slate-200 rounded-full h-2">
+                <div className="w-full bg-gradient-to-r from-slate-200 to-slate-100 rounded-full h-3 overflow-hidden shadow-sm">
                   <div
-                    className="bg-green-600 h-2 rounded-full transition-all"
+                    className="bg-gradient-to-r from-green-500 to-green-600 h-3 rounded-full transition-all duration-500"
                     style={{ width: `${item.rate}%` }}
                   ></div>
                 </div>
-                <div className="text-xs text-slate-500 mt-1">
+                <div className="text-xs text-slate-600 mt-2 font-medium">
                   {item.occupied} of {item.total} units occupied
                 </div>
               </div>
