@@ -72,7 +72,7 @@ export const useRentRollStore = create<RentRollStore>((set, get) => ({
     try {
       const response = await fetch(`${API_URL}/dates`);
       const data = await response.json();
-      set({ dates: data, selectedDate: data[0] || '' });
+      set({ dates: data, selectedDate: data[data.length - 1] || '' });
     } catch (error) {
       set({ error: 'Failed to fetch dates' });
     }
