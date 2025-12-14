@@ -6,7 +6,7 @@ import { useEffect, useState } from 'react'
 
 function App() {
     const { records, startDate, endDate, fetchRentRollData, addUnit, moveIn} = useRentRollStore()
-    const { kpis, calculateKPIs } = useKPIStore()
+    const { kpis, monthlyMoveIns, calculateKPIs } = useKPIStore()
 
     // Add Unit form state
     const [addUnitForm, setAddUnitForm] = useState({
@@ -40,22 +40,25 @@ function App() {
     // Get unique properties
     const properties = Array.from(new Map(records.map(r => [r.property_id, { id: r.property_id, name: r.property_name }])).values())
 
-    // Get units for selected property
-    const getUnitsForProperty = (propId: string | number) => {
-        return Array.from(new Set(records.filter(r => r.property_id === parseInt(propId as string)).map(r => r.unit_number)))
-    }
+   
 
-    // Get available units (no resident) for moveIn
+    // Get available units (no resident) for moveIn - only check the latest record
     const getAvailableUnitsForProperty = (propId: string | number) => {
-        const units = new Set<string>()
-        records
-            .filter(r => r.property_id === parseInt(propId as string))
-            .forEach(r => {
-                if (r.resident_id === null) {
-                    units.add(r.unit_number)
-                }
-            })
-        return Array.from(units)
+        const propRecords = records.filter(r => r.property_id === parseInt(propId as string))
+        const unitMap = new Map<string, RentRollRecord>()
+        
+        // Get the latest record for each unit
+        propRecords.forEach(r => {
+            const existing = unitMap.get(r.unit_number)
+            if (!existing || new Date(r.date) > new Date(existing.date)) {
+                unitMap.set(r.unit_number, r)
+            }
+        })
+        
+        // Return only units where the latest record has no resident
+        return Array.from(unitMap.values())
+            .filter(r => r.resident_id === null)
+            .map(r => r.unit_number)
     }
 
     const handleAddUnit = () => {
@@ -100,7 +103,7 @@ function App() {
                 </div>
                 <div className="stat-item">
                     <p>Period</p>
-                    <p>{startDate instanceof Date ? startDate.toLocaleDateString() : 'Loading...'}</p>
+                    <p>{new Date(startDate).toLocaleDateString()} - {new Date(endDate).toLocaleDateString()}</p>
                 </div>
             </div>
             
@@ -183,9 +186,36 @@ function App() {
                             <h3>{kpi.property_name}</h3>
                             <p><strong>Average Rent:</strong> <span>${kpi.average_rent.toFixed(2)}</span></p>
                             <p><strong>Occupancy Rate:</strong> <span>{(kpi.occupancy_rate * 100).toFixed(2)}%</span></p>
+                            <p><strong>Move-Ins:</strong> <span>{kpi.moveIns}</span></p>
                         </div>
                     ))}
                 </div>
+            </div>
+
+            <div className="kpi-section">
+                <h2>📅 Move-Ins by Month</h2>
+                {monthlyMoveIns.length === 0 ? (
+                    <p>No move-ins recorded yet</p>
+                ) : (
+                    <div className="monthly-grid">
+                        {monthlyMoveIns.map((item) => (
+                            <div key={item.month} className="month-card">
+                                <p className="month-label">{new Date(item.month + '-01').toLocaleDateString('en-US', { year: 'numeric', month: 'long' })}</p>
+                                <div className="property-breakdown">
+                                    {item.properties.length === 0 ? (
+                                        <p className="no-moveins">No move-ins</p>
+                                    ) : (
+                                        item.properties.map((prop) => (
+                                            <p key={prop.property_id} className="prop-count">
+                                                <strong>{prop.property_name}:</strong> {prop.count}
+                                            </p>
+                                        ))
+                                    )}
+                                </div>
+                            </div>
+                        ))}
+                    </div>
+                )}
             </div>
             
             <div className="data-section">

@@ -203,6 +203,57 @@ p {
   font-weight: 600;
 }
 
+/* Monthly Grid */
+.monthly-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 1rem;
+  margin-top: 1.5rem;
+}
+
+.month-card {
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  color: white;
+  padding: 1.5rem;
+  border-radius: 8px;
+  text-align: center;
+  box-shadow: 0 8px 24px rgba(102, 126, 234, 0.3);
+  transition: all 0.3s ease;
+}
+
+.month-card:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 12px 32px rgba(102, 126, 234, 0.4);
+}
+
+.month-label {
+  color: rgba(255, 255, 255, 0.8);
+  font-size: 0.9rem;
+  margin-bottom: 1rem;
+  margin-top: 0;
+}
+
+.property-breakdown {
+  text-align: left;
+}
+
+.prop-count {
+  margin: 0.5rem 0;
+  font-size: 0.95rem;
+  color: white;
+}
+
+.prop-count strong {
+  font-weight: 600;
+}
+
+.no-moveins {
+  margin: 0;
+  font-size: 0.95rem;
+  color: rgba(255, 255, 255, 0.7);
+  font-style: italic;
+}
+
 /* Data Section */
 .data-section {
   margin: 2rem 0;
