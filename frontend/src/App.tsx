@@ -1,206 +1,201 @@
-'use client';
 
-import { useEffect, useState } from 'react';
-import { useRentRollStore } from '@/store/rentRollStore';
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from '@/components/ui/table';
-import { Spinner } from '@/components/ui/spinner';
-import { Alert, AlertDescription } from '@/components/ui/alert';
-import { Card } from '@/components/ui/card';
-import { Input } from '@/components/ui/input';
-import { Button } from '@/components/ui/button';
-import { Badge } from '@/components/ui/badge';
+import './App.css'
+import { useRentRollStore } from './store/rentRollStore'
+import { useKPIStore } from './store/kpiStore'
+import { useEffect, useState } from 'react'
 
-export function App() {
-  const { records, isLoading, error, fetchRentRollData } = useRentRollStore();
-  const [searchTerm, setSearchTerm] = useState('');
-  const [sortConfig, setSortConfig] = useState<{ key: string; direction: 'asc' | 'desc' }>({
-    key: 'date',
-    direction: 'asc',
-  });
+function App() {
+    const { records, startDate, endDate, fetchRentRollData, addUnit, moveIn} = useRentRollStore()
+    const { kpis, calculateKPIs } = useKPIStore()
 
-  useEffect(() => {
-    fetchRentRollData();
-  }, [fetchRentRollData]);
+    // Add Unit form state
+    const [addUnitForm, setAddUnitForm] = useState({
+        propertyId: '',
+        propertyName: '',
+        unitNumber: '',
+        startDate: '',
+    })
 
-  const filteredRecords = records.filter((record) => {
-    const searchLower = searchTerm.toLowerCase();
-    return (
-      record.property_name.toLowerCase().includes(searchLower) ||
-      record.unit_number.toLowerCase().includes(searchLower) ||
-      (record.resident_name && record.resident_name.toLowerCase().includes(searchLower))
-    );
-  });
+    // Move In form state
+    const [moveInForm, setMoveInForm] = useState({
+        propertyId: '',
+        propertyName: '',
+        unitNumber: '',
+        moveInDate: '',
+        residentId: '',
+        residentName: '',
+        monthlyRent: '',
+    })
 
-  const sortedRecords = [...filteredRecords].sort((a, b) => {
-    const aValue = a[sortConfig.key as keyof typeof a];
-    const bValue = b[sortConfig.key as keyof typeof b];
+    useEffect(() => {
+        fetchRentRollData()
+    }, [])
 
-    if (typeof aValue === 'string') {
-      return sortConfig.direction === 'asc'
-        ? aValue.localeCompare(String(bValue))
-        : String(bValue).localeCompare(aValue);
+    useEffect(() => {
+        if (records.length > 0 && startDate && endDate) {
+            calculateKPIs(records, startDate, endDate)
+        }
+    }, [records, startDate, endDate, calculateKPIs])
+
+    // Get unique properties
+    const properties = Array.from(new Map(records.map(r => [r.property_id, { id: r.property_id, name: r.property_name }])).values())
+
+    // Get units for selected property
+    const getUnitsForProperty = (propId: string | number) => {
+        return Array.from(new Set(records.filter(r => r.property_id === parseInt(propId as string)).map(r => r.unit_number)))
     }
 
-    return sortConfig.direction === 'asc'
-      ? (aValue as number) - (bValue as number)
-      : (bValue as number) - (aValue as number);
-  });
+    // Get available units (no resident) for moveIn
+    const getAvailableUnitsForProperty = (propId: string | number) => {
+        const units = new Set<string>()
+        records
+            .filter(r => r.property_id === parseInt(propId as string))
+            .forEach(r => {
+                if (r.resident_id === null) {
+                    units.add(r.unit_number)
+                }
+            })
+        return Array.from(units)
+    }
 
-  const handleSort = (key: string) => {
-    setSortConfig({
-      key,
-      direction: sortConfig.key === key && sortConfig.direction === 'asc' ? 'desc' : 'asc',
-    });
-  };
+    const handleAddUnit = () => {
+        if (!addUnitForm.propertyId || !addUnitForm.propertyName || !addUnitForm.unitNumber || !addUnitForm.startDate) {
+            alert('Please fill all fields')
+            return
+        }
+        addUnit(parseInt(addUnitForm.propertyId), addUnitForm.propertyName, addUnitForm.unitNumber, new Date(addUnitForm.startDate))
+        setAddUnitForm({ propertyId: '', propertyName: '', unitNumber: '', startDate: '' })
+    }
 
-  const totalMonthlyRent = records.reduce((sum, record) => sum + record.monthly_rent, 0);
-  const occupiedUnits = records.filter((r) => r.resident_name).length;
+    const handleMoveIn = () => {
+        if (!moveInForm.propertyId || !moveInForm.propertyName || !moveInForm.unitNumber || !moveInForm.moveInDate || !moveInForm.residentId || !moveInForm.residentName || !moveInForm.monthlyRent) {
+            alert('Please fill all fields')
+            return
+        }
+        moveIn(parseInt(moveInForm.propertyId), moveInForm.propertyName, moveInForm.unitNumber, new Date(moveInForm.moveInDate), moveInForm.residentId, moveInForm.residentName, parseFloat(moveInForm.monthlyRent))
+        setMoveInForm({ propertyId: '', propertyName: '', unitNumber: '', moveInDate: '', residentId: '', residentName: '', monthlyRent: '' })
+    }
 
-  return (
-    <div className="min-h-screen bg-gradient-to-br from-slate-50 to-slate-100 p-4 sm:p-6 lg:p-8">
-      <div className="mx-auto max-w-7xl">
-        {/* Header */}
-        <div className="mb-8">
-          <h1 className="text-4xl font-bold text-slate-900 mb-2">Rent Roll Management</h1>
-          <p className="text-slate-600">Track and manage property rental information</p>
-        </div>
+    // Format date for HTML date input (YYYY-MM-DD)
+    const formatDateForInput = (date: Date | string): string => {
+        const d = date instanceof Date ? date : new Date(date)
+        const year = d.getFullYear()
+        const month = String(d.getMonth() + 1).padStart(2, '0')
+        const day = String(d.getDate()).padStart(2, '0')
+        return `${year}-${month}-${day}`
+    }
 
-        {/* Stats Cards */}
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-8">
-          <Card className="p-6 border border-slate-200 bg-white">
-            <p className="text-sm font-medium text-slate-600 mb-2">Total Monthly Rent</p>
-            <p className="text-3xl font-bold text-slate-900">${(totalMonthlyRent / 1000).toFixed(1)}K</p>
-          </Card>
-          <Card className="p-6 border border-slate-200 bg-white">
-            <p className="text-sm font-medium text-slate-600 mb-2">Total Properties</p>
-            <p className="text-3xl font-bold text-slate-900">{records.length}</p>
-          </Card>
-          <Card className="p-6 border border-slate-200 bg-white">
-            <p className="text-sm font-medium text-slate-600 mb-2">Occupied Units</p>
-            <p className="text-3xl font-bold text-slate-900">{occupiedUnits}</p>
-          </Card>
-        </div>
-
-        {/* Error Alert */}
-        {error && (
-          <Alert variant="destructive" className="mb-6 border-red-200 bg-red-50">
-            <AlertDescription className="text-red-800">{error}</AlertDescription>
-          </Alert>
-        )}
-
-        {/* Search and Controls */}
-        <div className="mb-6 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-          <Input
-            placeholder="Search by property, unit, or resident..."
-            value={searchTerm}
-            onChange={(e) => setSearchTerm(e.target.value)}
-            className="w-full sm:w-64 border-slate-200 focus:border-slate-400"
-          />
-
-        </div>
-
-        {/* Table */}
-        {isLoading && records.length === 0 ? (
-          <div className="flex justify-center items-center h-64">
-            <div className="text-center">
-              <Spinner />
-              <p className="mt-4 text-slate-600">Loading rent roll data...</p>
+    return (
+        <div className="container">
+            <h1>🏠 Rent Roll Management</h1>
+            
+            <div className="stats">
+                <div className="stat-item">
+                    <p>Total Records</p>
+                    <p>{records.length}</p>
+                </div>
+                <div className="stat-item">
+                    <p>Properties</p>
+                    <p>{properties.length}</p>
+                </div>
+                <div className="stat-item">
+                    <p>Period</p>
+                    <p>{startDate instanceof Date ? startDate.toLocaleDateString() : 'Loading...'}</p>
+                </div>
             </div>
-          </div>
-        ) : (
-          <Card className="border-slate-200 overflow-hidden">
-            <div className="overflow-x-auto">
-              <Table>
-                <TableHeader>
-                  <TableRow className="bg-slate-50 hover:bg-slate-50 border-b border-slate-200">
-                    <TableHead
-                      className="cursor-pointer hover:bg-slate-100 text-slate-700 font-semibold"
-                      onClick={() => handleSort('date')}
-                    >
-                      Date {sortConfig.key === 'date' && (sortConfig.direction === 'asc' ? '↑' : '↓')}
-                    </TableHead>
-                    <TableHead
-                      className="cursor-pointer hover:bg-slate-100 text-slate-700 font-semibold"
-                      onClick={() => handleSort('property_name')}
-                    >
-                      Property {sortConfig.key === 'property_name' && (sortConfig.direction === 'asc' ? '↑' : '↓')}
-                    </TableHead>
-                    <TableHead className="text-slate-700 font-semibold">Unit</TableHead>
-                    <TableHead className="text-slate-700 font-semibold">Resident</TableHead>
-                    <TableHead
-                      className="cursor-pointer hover:bg-slate-100 text-slate-700 font-semibold text-right"
-                      onClick={() => handleSort('monthly_rent')}
-                    >
-                      Monthly Rent {sortConfig.key === 'monthly_rent' && (sortConfig.direction === 'asc' ? '↑' : '↓')}
-                    </TableHead>
-                    <TableHead className="text-slate-700 font-semibold">Status</TableHead>
-                  </TableRow>
-                </TableHeader>
-                <TableBody>
-                  {sortedRecords.length > 0 ? (
-                    sortedRecords.map((record, index) => (
-                      <TableRow
-                        key={index}
-                        className="hover:bg-slate-50 border-b border-slate-100 transition-colors"
-                      >
-                        <TableCell className="font-medium text-slate-900">{record.date}</TableCell>
-                        <TableCell className="text-slate-700">{record.property_name}</TableCell>
-                        <TableCell>
-                          <Badge variant="outline" className="bg-slate-100 text-slate-700 border-slate-200">
-                            {record.unit_number}
-                          </Badge>
-                        </TableCell>
-                        <TableCell className="text-slate-700">
-                          {record.resident_name ? (
-                            <span className="font-medium">{record.resident_name}</span>
-                          ) : (
-                            <span className="text-slate-400 italic">Vacant</span>
-                          )}
-                        </TableCell>
-                        <TableCell className="text-right font-semibold text-slate-900">
-                          ${record.monthly_rent.toLocaleString()}
-                        </TableCell>
-                        <TableCell>
-                          <Badge
-                            variant="outline"
-                            className={
-                              record.resident_name
-                                ? 'bg-green-100 text-green-700 border-green-200'
-                                : 'bg-red-100 text-red-700 border-red-200'
-                            }
-                          >
-                            {record.resident_name ? 'Occupied' : 'Vacant'}
-                          </Badge>
-                        </TableCell>
-                      </TableRow>
-                    ))
-                  ) : (
-                    <TableRow>
-                      <TableCell colSpan={6} className="text-center text-slate-500 py-12">
-                        {searchTerm ? 'No matching properties found' : 'No data available'}
-                      </TableCell>
-                    </TableRow>
-                  )}
-                </TableBody>
-              </Table>
-            </div>
-          </Card>
-        )}
+            
+            <div className="actions-section">
+                <div className="action-form">
+                    <h3>➕ Add Unit</h3>
+                    <div className="form-group">
+                        <label>Property</label>
+                        <select value={addUnitForm.propertyId} onChange={(e) => {
+                            const propId = e.target.value
+                            const prop = properties.find(p => p.id === parseInt(propId))
+                            setAddUnitForm({ ...addUnitForm, propertyId: propId, propertyName: prop?.name || '' })
+                        }}>
+                            <option value="">Select Property</option>
+                            {properties.map(p => (
+                                <option key={p.id} value={p.id}>{p.name}</option>
+                            ))}
+                        </select>
+                    </div>
+                    <div className="form-group">
+                        <label>Unit Number</label>
+                        <input type="text" placeholder="e.g., P1-U101" value={addUnitForm.unitNumber} onChange={(e) => setAddUnitForm({ ...addUnitForm, unitNumber: e.target.value })} />
+                    </div>
+                    <div className="form-group">
+                        <label>Start Date</label>
+                        <input type="date" value={addUnitForm.startDate} onChange={(e) => setAddUnitForm({ ...addUnitForm, startDate: e.target.value })} min={formatDateForInput(startDate)} max={formatDateForInput(endDate)} />
+                    </div>
+                    <button onClick={handleAddUnit}>Add Unit</button>
+                </div>
 
-        {/* Footer */}
-        <div className="mt-6 text-center text-sm text-slate-500">
-          Showing {sortedRecords.length} of {records.length} properties
+                <div className="action-form">
+                    <h3>🏡 Move In Resident</h3>
+                    <div className="form-group">
+                        <label>Property</label>
+                        <select value={moveInForm.propertyId} onChange={(e) => {
+                            const propId = e.target.value
+                            const prop = properties.find(p => p.id === parseInt(propId))
+                            setMoveInForm({ ...moveInForm, propertyId: propId, propertyName: prop?.name || '', unitNumber: '' })
+                        }}>
+                            <option value="">Select Property</option>
+                            {properties.map(p => (
+                                <option key={p.id} value={p.id}>{p.name}</option>
+                            ))}
+                        </select>
+                    </div>
+                    <div className="form-group">
+                        <label>Unit Number</label>
+                        <select value={moveInForm.unitNumber} onChange={(e) => setMoveInForm({ ...moveInForm, unitNumber: e.target.value })}>
+                            <option value="">Select Unit</option>
+                            {moveInForm.propertyId && getAvailableUnitsForProperty(moveInForm.propertyId).map(u => (
+                                <option key={u} value={u}>{u}</option>
+                            ))}
+                        </select>
+                    </div>
+                    <div className="form-group">
+                        <label>Move In Date</label>
+                        <input type="date" value={moveInForm.moveInDate} onChange={(e) => setMoveInForm({ ...moveInForm, moveInDate: e.target.value })} min={formatDateForInput(startDate)} max={formatDateForInput(endDate)} />
+                    </div>
+                    <div className="form-group">
+                        <label>Resident ID</label>
+                        <input type="text" placeholder="e.g., RES001" value={moveInForm.residentId} onChange={(e) => setMoveInForm({ ...moveInForm, residentId: e.target.value })} />
+                    </div>
+                    <div className="form-group">
+                        <label>Resident Name</label>
+                        <input type="text" placeholder="John Doe" value={moveInForm.residentName} onChange={(e) => setMoveInForm({ ...moveInForm, residentName: e.target.value })} />
+                    </div>
+                    <div className="form-group">
+                        <label>Monthly Rent</label>
+                        <input type="number" placeholder="2500" value={moveInForm.monthlyRent} onChange={(e) => setMoveInForm({ ...moveInForm, monthlyRent: e.target.value })} />
+                    </div>
+                    <button onClick={handleMoveIn}>Move In</button>
+                </div>
+            </div>
+       
+            <div className="kpi-section">
+                <h2>📊 KPIs by Property</h2>
+                <div className="kpi-grid">
+                    {kpis.map((kpi) => (
+                        <div key={kpi.property_id} className="kpi-card">
+                            <h3>{kpi.property_name}</h3>
+                            <p><strong>Average Rent:</strong> <span>${kpi.average_rent.toFixed(2)}</span></p>
+                            <p><strong>Occupancy Rate:</strong> <span>{(kpi.occupancy_rate * 100).toFixed(2)}%</span></p>
+                        </div>
+                    ))}
+                </div>
+            </div>
+            
+            <div className="data-section">
+                <h2>📋 Last 50 Records</h2>
+                <pre>
+                    {JSON.stringify(records.slice(-50), null, 2)}
+                </pre>
+            </div>
         </div>
-      </div>
-    </div>
-  );
+    )
 }
 
-export default App;
+export default App
