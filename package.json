@@ -7,11 +7,10 @@
   "type": "commonjs",
   "main": "index.js",
   "workspaces": [
-    "server",
+    "frontend",
     "backend"
   ],
   "scripts": {
-    "dev": "PORT=4444 npm run dev -w backend"
+    "dev": "PORT=4444 npm run dev -w backend & npm run dev -w frontend"
   }
-  
 }
