@@ -1,0 +1,17 @@
+{
+  "name": "swe-frontend-take-home",
+  "version": "1.0.0",
+  "description": "",
+  "license": "MIT",
+  "author": "Matthew Brillantes",
+  "type": "commonjs",
+  "main": "index.js",
+  "workspaces": [
+    "server",
+    "backend"
+  ],
+  "scripts": {
+    "dev": "PORT=4444 npm run dev -w backend"
+  }
+  
+}
