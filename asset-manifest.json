@@ -1,0 +1,13 @@
+{
+  "files": {
+    "main.css": "/welltower-take-home/static/css/main.182b197b.css",
+    "main.js": "/welltower-take-home/static/js/main.c60f7257.js",
+    "index.html": "/welltower-take-home/index.html",
+    "main.182b197b.css.map": "/welltower-take-home/static/css/main.182b197b.css.map",
+    "main.c60f7257.js.map": "/welltower-take-home/static/js/main.c60f7257.js.map"
+  },
+  "entrypoints": [
+    "static/css/main.182b197b.css",
+    "static/js/main.c60f7257.js"
+  ]
+}
